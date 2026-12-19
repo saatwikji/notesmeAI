@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <title>notesmeAI</title>
+
+    <script>
+        try {
+            document.documentElement.dataset.theme =
+                localStorage.getItem('notesme-theme') || 'light';
+        } catch (e) {}
+    </script>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <script defer src="/static/js/app.js"></script>
+</head>
+
+<body>
+
+    <header>
+
+        <a class="brand" href="/" aria-label="notesmeAI home">
+
+            <span class="book" aria-hidden="true">
+                <i class="cover"></i>
+                <i class="leaf left"></i>
+                <i class="leaf right"></i>
+                <i class="leaf flip"></i>
+            </span>
+
+            <span>notesme<span class="orange">AI.</span></span>
+
+        </a>
+
+        <span class="tagline">
+            From documents to understanding.
+        </span>
+
+        <button id="theme" class="quiet" aria-label="Switch theme">
+            ☾ Dark mode
+        </button>
+
+    </header>
+
+    <div class="layout">
+
+        <aside>
+
+            <p class="eyebrow">WORKSPACE</p>
+
+            <button id="home" class="nav active">
+                ▦ &nbsp; Study studio
+            </button>
+
+            <p class="eyebrow library-label">
+                YOUR LIBRARY
+            </p>
+
+            <div id="library"></div>
+
+            <div class="tip">
+                ✦ &nbsp; Learn smarter, not harder.
+            </div>
+
+        </aside>
+
+        <main>
+
+            <div class="studio">
+
+                <div class="intro">
+
+                    <span class="eyebrow">
+                        YOUR PERSONAL STUDY SPACE
+                    </span>
+
+                    <h1>
+                        Your study studio<span class="orange">.</span>
+                    </h1>
+
+                    <p>
+                        Everything you need to understand your documents.
+                    </p>
+
+                </div>
+
+                <!-- PDF Upload -->
+
+                <div id="drop" class="drop">
+
+                    <svg class="pdf-art"
+                         viewBox="0 0 140 110"
+                         aria-hidden="true">
+
+                        <circle cx="70" cy="55" r="48"
+                                fill="var(--soft)"/>
+
+                        <rect x="39" y="17" width="57" height="76"
+                              rx="7" fill="#6d28d9"
+                              transform="rotate(-12 67 55)"/>
+
+                        <g transform="rotate(8 75 55)">
+
+                            <rect x="48" y="17" width="57" height="76"
+                                  rx="6" fill="#fff" stroke="#d8c5f3"/>
+
+                            <path d="M59 33H92 M59 43H92 M59 53H83"
+                                  stroke="#bba1e6"
+                                  stroke-width="3"
+                                  stroke-linecap="round"/>
+
+                            <rect x="59" y="65" width="31" height="17"
+                                  rx="4" fill="#ff6b00"/>
+
+                            <text x="74.5" y="77"
+                                  text-anchor="middle"
+                                  font-size="10"
+                                  font-weight="bold"
+                                  fill="#241408">
+                                PDF
+                            </text>
+
+                        </g>
+
+                        <path d="M116 5l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"
+                              fill="#ffc107"/>
+
+                        <circle cx="20" cy="82" r="5" fill="#ff6b00"/>
+
+                    </svg>
+
+                    <h2>Drop your PDF here</h2>
+
+                    <p>Drag and drop or browse your files</p>
+
+                    <input id="file"
+                           type="file"
+                           accept=".pdf,application/pdf"
+                           hidden>
+
+                    <button id="choose" class="primary">
+                        ↑ &nbsp; Choose a file
+                    </button>
+
+                    <small>PDF files · Up to 10 MB</small>
+
+                    <div id="upload-status" role="status"></div>
+
+                </div>
+
+                <!-- Study Tools -->
+
+                <div class="section-head">
+
+                    <h2>Study tools</h2>
+
+                    <span id="selected">
+                        Select or upload a document
+                    </span>
+
+                </div>
+
+                <div class="tools">
+
+                    <button class="tile" data-mode="notes" disabled>
+                        <span class="symbol purple">▤</span>
+                        <strong>Smart notes</strong>
+                        <small>Learn the essentials</small>
+                        <span class="arrow">↗</span>
+                    </button>
+
+                    <button class="tile" data-mode="diagram" disabled>
+                        <span class="symbol orange-bg">⌘</span>
+                        <strong>Diagrams</strong>
+                        <small>Connect the concepts</small>
+                        <span class="arrow">↗</span>
+                    </button>
+
+                    <button class="tile" data-mode="overview" disabled>
+                        <span class="symbol gold">▥</span>
+                        <strong>Overview</strong>
+                        <small>Know your material</small>
+                        <span class="arrow">↗</span>
+                    </button>
+
+                    <button class="tile" data-mode="pdf" disabled>
+                        <span class="symbol purple">▧</span>
+                        <strong>Read PDF</strong>
+                        <small>Explore the original document</small>
+                        <span class="arrow">↗</span>
+                    </button>
+
+                </div>
+
+                <!-- Result Panel -->
+
+                <section id="result" class="result" hidden>
+
+                    <div class="section-head">
+
+                        <h2 id="result-title"></h2>
+
+                        <button id="close-result" class="quiet">
+                            ✕ Close
+                        </button>
+
+                    </div>
+
+                    <form id="diagram-form" hidden>
+
+                        <input id="diagram-query"
+                               placeholder="What would you like to visualize?"
+                               required>
+
+                        <button class="primary">
+                            Generate
+                        </button>
+
+                    </form>
+
+                    <div id="output" aria-live="polite"></div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- AI Assistant -->
+
+    <button id="assistant"
+            class="assistant"
+            disabled
+            aria-expanded="false"
+            aria-controls="chat">
+
+        ✦ &nbsp; AI Assistant
+
+    </button>
+
+    <section id="chat"
+             class="chat"
+             hidden
+             aria-label="AI assistant">
+
+        <div class="chat-head">
+
+            <div>
+                <strong>✦ AI Assistant</strong>
+                <small id="chat-doc"></small>
+            </div>
+
+            <button id="close-chat" aria-label="Close assistant">
+                ✕
+            </button>
+
+        </div>
+
+        <div id="messages" aria-live="polite"></div>
+
+        <form id="chat-form">
+
+            <input id="question"
+                   placeholder="Ask your document…"
+                   required>
+
+            <button class="primary" aria-label="Send question">
+                ↑
+            </button>
+
+        </form>
+
+        <small class="chat-foot">
+            Answers grounded in your document.
+        </small>
+
+    </section>
+
+</body>
+
+</html>
